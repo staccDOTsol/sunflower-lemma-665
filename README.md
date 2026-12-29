@@ -82,3 +82,5 @@ shasum -a 256 -c SHA256SUMS.txt
 ## License
 
 MIT License (c) 2026 `@staccoverflow`.
+
+Support independent formalization work (one-time or monthly): https://github.com/sponsors/staccDOTsol
