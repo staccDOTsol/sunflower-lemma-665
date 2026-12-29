@@ -36,6 +36,14 @@ For all integers `r >= 1` and `k >= 2`, every family of at least
   (Comment nits: L24-25 mentions `m >= 23*k/20 - 1` while the theorem proves
   `k` directly; L17/L205-209 say `bernoulli_upper_ratio` for
   `bernoulli_upper_ratio_nat`.)
+- `SunflowerC665KTail.lean` (`363L`, standalone zero-import Lean `4.37.1`,
+  `0` errors, `0` `sorry`, `0` `native_decide`; `1` harmless
+  `exponentiation.threshold` warning on `2^274` at L116): pure-`Nat` proof
+  covering the ENTIRE `Case 2 inf-k` half-plane (`ALL r >= 2, ALL k >= 2000`)
+  at `alpha = 1/2` via `6` uniform blocks (`r=2, r=3, 4..5, 6..15, 16..29,
+  >=30`), `19/23` theorems depend on ZERO axioms (`log2_2000_lb` and
+  `alpha_half_margin_from_pow`: `[propext]`; `bernoulli_d_hi_mono` and
+  `ktail_all_r_ge_2`: std-3).
 - `certify_c_pure_decimal.py`: zero-dependency, **zero-`float`** Python stdlib
   `decimal` certificate (60-digit precision, explicit `ROUND_FLOOR` /
   `ROUND_CEILING` directed rounding) covering all integers `r >= 1, k >= 2`
