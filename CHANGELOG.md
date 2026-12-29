@@ -2,6 +2,11 @@
 
 All notable changes to `staccDOTsol/sunflower-lemma-665` are recorded here in reverse chronological order.
 
+## 2026-12-29T15:25Z - Move GitHub Sponsors banner to top of `README.md`
+
+- **Summary:** Moved the one-time/monthly GitHub Sponsors link to line 1 of `README.md`. Zero math, code, JSON, or Lean files modified.
+- **Updated:** `README.md`, `CHANGELOG.md`, `SHA256SUMS.txt`.
+
 ## 2026-12-29T15:23Z - Add GitHub Sponsors funding config
 
 - **Summary:** Added `.github/FUNDING.yml` (`github: [staccDOTsol]`), `CHANGELOG.md`, and a 1-line GitHub Sponsors footer in `README.md`. Zero math, code, JSON, or Lean files modified.

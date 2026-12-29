@@ -1,3 +1,5 @@
+> Support independent formalization work (one-time or monthly): https://github.com/sponsors/staccDOTsol
+
 # Explicit Universal Constant `C <= 6.65` for the Improved Sunflower Lemma
 
 Author: `@staccoverflow`
@@ -82,5 +84,3 @@ shasum -a 256 -c SHA256SUMS.txt
 ## License
 
 MIT License (c) 2026 `@staccoverflow`.
-
-Support independent formalization work (one-time or monthly): https://github.com/sponsors/staccDOTsol
