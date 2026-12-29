@@ -26,9 +26,11 @@ We seek the smallest rigorously certified universal constant `C` such that for a
 | 2022 | Stoeckl | Lecture notes (`mstoeckl.com`, Jan/May 2022) | `(C * r * log2 k)^k` | **`C <= 64`** (`C_ln <= 92.33`) |
 | 2022/2025 | Mossel, Niles-Weed, Sun, Zadik | `arXiv:2209.11347` / RSA | Second-moment spread lemma `p > C (log k) / R` | Asymptotic only |
 | 2025 | Rao | "The Story of Sunflowers" (`arXiv:2509.14790`) | `(c * log(k / eps) / gamma)^k` robust sunflower | Asymptotic only |
+| 2026 | OpenAI Math (`[OAI26]`) | `openai/math` (`3344da59`, Nov 24, 2026, `An-exponential-bound-for-sunflowers-November-24-2026/paper.pdf`; `OAI.Combinatorics.Sunflower.FixedBase::erdosRadoSunflower`, linked in `FC#8482`/`#9519`) | `forall r >= 3, exists C(r) >= 1, forall k, Sun(r, k) <= C(r)^k` | Non-explicit existential `C(r)` (fixed `r`, asymptotic in `k`) |
 
 Notes:
 - Prior-art audit of `harvest_sunflower_spread/` (reported in swarm audit `#4166`): its constant `C_bcw = 1,749,045.3` (base-2 log) is ~27,329x worse than Stoeckl's `C <= 64`.
+- Complementary to `[OAI26]` (which removes the `log k` factor for fixed `r >= 3` with a non-explicit existential constant `C(r)`), this repository gives an **explicit, zero-`float` certified universal uniform-in-`(r, k)` bound `(6.65 * r * log2 k)^k`** for all integers `r >= 1, k >= 2`.
 - We are unaware of any published explicit universal constant `C < 64` for all `r >= 1, k >= 2` in `Sun(r, k) <= (C * r * log2 k)^k`. If any paper proves a smaller explicit constant in an unindexed venue, we should compare directly against it.
 
 ## Exact Source Audited

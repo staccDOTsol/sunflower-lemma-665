@@ -44,7 +44,11 @@ For all integers `r >= 1` and `k >= 2`, every family of at least
 - `REPORT.md`: full derivation of the 4 exact sharpenings of Stoeckl (2022) and
   block-certification summary.
 - `ASSUMPTIONS.md`: verified 1960 to 2026 prior-art table (`ER60`, `ALWZ20`,
-  `Rao20`, `Tao20`, `BCW21`, `Hu21`, `Stoeckl22`, `MNWSZ22/25`, `Rao25`).
+  `Rao20`, `Tao20`, `BCW21`, `Hu21`, `Stoeckl22`, `MNWSZ22/25`, `Rao25`, `OAI26`).
+  Note: `[OAI26]` (`openai/math`, `3344da59`, Nov 24, 2026) proves the fixed-`r`
+  bound `exists C(r), Sun(r, k) <= C(r)^k` with a non-explicit existential `C(r)`
+  (solving Erdos #20 asymptotically in `k` for fixed `r`); this repo provides a
+  complementary explicit, uniform-in-`(r, k)` bound `(6.65 * r * log2 k)^k`.
 - `SHA256SUMS.txt`: checksums for all files.
 
 ## Reproducing

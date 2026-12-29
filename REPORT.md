@@ -26,8 +26,14 @@ as `r, k -> inf`; that limit is heuristic and not individually certified in JSON
 
 See [ASSUMPTIONS.md](file:///Users/stacc/.gemini/antigravity/scratch/helium_sunflower_c/ASSUMPTIONS.md)
 for the full 1960 to 2026 table (`ER60`, `ALWZ20`, `Rao20`, `Tao20`, `BCW21`,
-`Hu21`, `Stoeckl22`, `MNWSZ22/25`, `Rao25`). Only Stoeckl (2022) states an
-explicit universal constant (`C <= 64`, base-2 log).
+`Hu21`, `Stoeckl22`, `MNWSZ22/25`, `Rao25`, `OAI26`). Among explicit universal
+uniform-in-`(r, k)` constants in `Sun(r, k) <= (C * r * log2 k)^k`, only
+Stoeckl (2022) states an explicit bound (`C <= 64`, base-2 log). Note that
+`[OAI26]` (`openai/math`, commit `3344da59`, Nov 24, 2026,
+`OAI.Combinatorics.Sunflower.FixedBase::erdosRadoSunflower`) proves the
+stronger asymptotic fixed-`r` form `forall r >= 3, exists C(r) >= 1, forall k, Sun(r, k) <= C(r)^k`
+with a non-explicit existential `C(r)`; our result is complementary, giving a
+small explicit universal constant `C <= 6.65` valid uniformly for all `r >= 1, k >= 2`.
 
 ## Four Exact Sharpenings of Stoeckl (2022)
 
