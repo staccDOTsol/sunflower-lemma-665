@@ -28,6 +28,14 @@ For all integers `r >= 1` and `k >= 2`, every family of at least
   - `q_partition_pigeonhole`: `[propext, Classical.choice, Quot.sound]`.
   - Header nit: line 28 comment mentions `delta_bernoulli_upper`, which is not
     defined separately in the file.
+- `SunflowerC665Tails.lean` (`222L`, standalone zero-import Lean `4.37.1`,
+  `0` errors, `0` warnings, `0` `sorry`, `0` `native_decide`): pure-`Nat`
+  proof of ALL `k = 2..120` Erdos-Rado base cases (`9` intervals verifying
+  `k! <= (6.65 * log2(k))^k`), `subcase_2d_alpha_pow_bound` (`0` axioms),
+  `subcase_2d_lemma5_margin` (`k >= 2000`), and `bernoulli_upper_ratio_nat`.
+  (Comment nits: L24-25 mentions `m >= 23*k/20 - 1` while the theorem proves
+  `k` directly; L17/L205-209 say `bernoulli_upper_ratio` for
+  `bernoulli_upper_ratio_nat`.)
 - `certify_c_pure_decimal.py`: zero-dependency, **zero-`float`** Python stdlib
   `decimal` certificate (60-digit precision, explicit `ROUND_FLOOR` /
   `ROUND_CEILING` directed rounding) covering all integers `r >= 1, k >= 2`
