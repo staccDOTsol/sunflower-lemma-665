@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "float_free": true,
+  "precision_digits": 60,
+  "elapsed_s": 38.31,
+  "theorem": "For all integers r >= 1 and k >= 2, every family of >= (6.65 * r * log2(k))^k sets of size <= k contains an r-petaled sunflower.",
+  "C_log2": "6.65",
+  "C_ln_upper": "9.5939220219",
+  "prior_best_explicit": "M. Stoeckl (May 2022) C <= 64 (base-2 log)",
+  "improvement_factor_vs_stoeckl": "9.624060",
+  "case0_r1": "trivial: 1 set is a 1-sunflower, (6.65 * log2(k))^k >= 1 for all k >= 2",
+  "case1_er": {
+    "k_range": [
+      2,
+      120
+    ],
+    "worst_ratio_upper": "6.5704589327",
+    "worst_k": 120
+  },
+  "case2_stoeckl_finite_k": {
+    "k_range": [
+      121,
+      1999
+    ],
+    "r_partition": "individual r=2..199, block [200,inf)",
+    "total_certified_blocks": 2550,
+    "min_dec_margin": "0.0000087105",
+    "worst_block": "(178, 178, 194, (136, 150))"
+  },
+  "case2_stoeckl_inf_k": {
+    "k_range": "[2000, inf)",
+    "min_dec_margin": "0.0004340303",
+    "worst_block": "(2, 2, 2, '0.50')"
+  },
+  "bonus_large_k_corollaries": {
+    "C_5_0_r_ge_200_k_ge_1e10": {
+      "ok": true,
+      "dec_margin": "0.0092196176"
+    },
+    "C_4_5_r_ge_500_k_ge_1e25": {
+      "ok": true,
+      "dec_margin": "0.0070627290"
+    }
+  }
+}

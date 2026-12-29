@@ -1,0 +1,57 @@
+# Explicit Universal Constant `C <= 6.65` for the Improved Sunflower Lemma
+
+Author: `@staccoverflow`
+
+## Theorem
+
+For all integers `r >= 1` and `k >= 2`, every family of at least
+`(6.65 * r * log2(k))^k` finite sets, each of size at most `k`, contains an
+`r`-petaled sunflower.
+
+- Base-2 log constant: **`C <= 6.65`** (`9.624x` smaller than M. Stoeckl's
+  May 2022 explicit constant `C <= 64`, base-2 log).
+- Natural log equivalent: **`C_ln <= 9.5940`** (`6.65 / ln(2) <= 9.5939220219`).
+- Certified large-`k` corollaries (also zero-`float`, 60-digit directed-rounding `Decimal`):
+  - For all `r >= 200, k >= 10^10`: **`C <= 5.0`** (margin `+0.0092196176`).
+  - For all `r >= 500, k >= 10^25`: **`C <= 4.5`** (margin `+0.0070627290`).
+
+## Contents
+
+- `SunflowerC665Core.lean` (`631L`, standalone zero-import Lean `4.37.1`,
+  `0` errors, `0` warnings, `0` `sorry`, `0` `native_decide`): formalizes all
+  core entropy, concavity, weighted Jensen, exact-slope, Lemma 7 convexity,
+  Bernoulli, exp, and `q`-partition pigeonhole lemmas.
+  - **7/9 theorems depend on ZERO axioms**: `LogExpField.exact_slope_identity`,
+    `kl_binary_nonneg`, `hb_tangent_upper`, `jensen_binary_entropy`,
+    `stoeckl_lemma7_forces_alpha_lt`, `bernoulli`, `delta_exp_upper`.
+  - `LogExpField.delta_bernoulli_lower`: `[propext]`.
+  - `q_partition_pigeonhole`: `[propext, Classical.choice, Quot.sound]`.
+  - Header nit: line 28 comment mentions `delta_bernoulli_upper`, which is not
+    defined separately in the file.
+- `certify_c_pure_decimal.py`: zero-dependency, **zero-`float`** Python stdlib
+  `decimal` certificate (60-digit precision, explicit `ROUND_FLOOR` /
+  `ROUND_CEILING` directed rounding) covering all integers `r >= 1, k >= 2`
+  with zero gaps (`~40s` runtime).
+- `cert_c_pure_decimal.json`: certified output JSON (`ok: true`, `float_free: true`).
+- `REPORT.md`: full derivation of the 4 exact sharpenings of Stoeckl (2022) and
+  block-certification summary.
+- `ASSUMPTIONS.md`: verified 1960 to 2026 prior-art table (`ER60`, `ALWZ20`,
+  `Rao20`, `Tao20`, `BCW21`, `Hu21`, `Stoeckl22`, `MNWSZ22/25`, `Rao25`).
+- `SHA256SUMS.txt`: checksums for all files.
+
+## Reproducing
+
+```bash
+# Lean 4.37.1 core proof (zero Mathlib, zero Std)
+elan run leanprover/lean4:v4.37.1 lean -DautoImplicit=false SunflowerC665Core.lean
+
+# Zero-float 60-digit directed-rounding Decimal certificate (~40s)
+python3 certify_c_pure_decimal.py
+
+# Verify checksums
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+## License
+
+MIT License (c) 2026 `@staccoverflow`.
