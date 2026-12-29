@@ -44,6 +44,13 @@ For all integers `r >= 1` and `k >= 2`, every family of at least
   >=30`), `19/23` theorems depend on ZERO axioms (`log2_2000_lb` and
   `alpha_half_margin_from_pow`: `[propext]`; `bernoulli_d_hi_mono` and
   `ktail_all_r_ge_2`: std-3).
+- `SunflowerC665FiniteK.lean` (`749L`, standalone zero-import Lean `4.37.1`,
+  `0` errors, `0` warnings, `0` `sorry`, `0` `native_decide`): pure-`Nat`
+  proof covering the ENTIRE `Case 2 finite-k` box (`ALL r >= 2, ALL 121 <= k <= 1999`)
+  via `384` contiguous blocks across `24` `r`-ranges (`[2,3]..[160,199], [200,inf)`),
+  using 5-term rational `atanh` bounds (`ln2_bounds_from_atanh4`: `0` axioms;
+  `all_24_ranges_cover_121_to_1999`: `[propext, Classical.choice]`).
+  (Minor naming nit: `atanh4LB`/`atanh4UB` implement 5-term `atanh` `z..z^9`.)
 - `certify_c_pure_decimal.py`: zero-dependency, **zero-`float`** Python stdlib
   `decimal` certificate (60-digit precision, explicit `ROUND_FLOOR` /
   `ROUND_CEILING` directed rounding) covering all integers `r >= 1, k >= 2`
