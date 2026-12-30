@@ -5,7 +5,7 @@ Explicit Sunflower Lemma Constant C <= 6.65 (vs Stoeckl 2022 C <= 64).
 Standalone zero-import Lean 4.37.1 formalization (zero Mathlib, zero Std,
 zero sorry, zero native_decide, std-3 axioms only, -DautoImplicit=false).
 
-Proves all core mathematical steps from `helium_sunflower_c/REPORT.md`:
+Algebraic steps from REPORT.md, conditional on the stated field laws:
 1. `q_partition_pigeonhole`:
      Pure-`Nat` pigeonhole: if the sum over N partitions of the count of petals
      exceeds (r - 1) * N, then some partition achieves at least r disjoint petals.
@@ -25,9 +25,9 @@ Proves all core mathematical steps from `helium_sunflower_c/REPORT.md`:
      and g(alpha_0) > delta * log2((1 - delta) / delta), then any alpha in (0, 1)
      satisfying g(alpha) <= delta * log2((1 - delta) / delta) satisfies
      alpha < alpha_0 strictly.
-7. `bernoulli`, `delta_bernoulli_lower`, `delta_bernoulli_upper`, `delta_exp_upper`:
-     Exact elementary bounds on delta = 1 - (1 - 1/q)^(1/m) (`q >= 2, m >= 1`):
-       1 / (q * m) <= delta <= min(1 / ((q - 1) * m + 1), ln(q / (q - 1)) / m).
+7. `bernoulli`, `delta_bernoulli_lower`, `delta_exp_upper`:
+     Algebraic ingredients for the delta bounds. The upper-bound derivation
+     and the probabilistic sampling argument are given in REPORT.md.
 -/
 
 /-- Pure-`Nat` pigeonhole principle for Step 4 (`q`-partition reduction):

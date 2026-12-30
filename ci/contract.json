@@ -1,0 +1,970 @@
+{
+  "proofs": {
+    "SunflowerC665Core.lean": {
+      "LogExpField.add_assoc": [],
+      "LogExpField.add_comm": [],
+      "LogExpField.add_le_add": [],
+      "LogExpField.add_neg_self": [],
+      "LogExpField.add_zero": [],
+      "LogExpField.bernoulli": [],
+      "LogExpField.delta_bernoulli_lower": [
+        "propext"
+      ],
+      "LogExpField.delta_exp_upper": [],
+      "LogExpField.div_add_div": [],
+      "LogExpField.div_pos": [],
+      "LogExpField.div_sub_div": [],
+      "LogExpField.exact_slope_identity": [],
+      "LogExpField.exp_ge_add_one": [],
+      "LogExpField.hb_tangent_upper": [],
+      "LogExpField.jensen_binary_entropy": [],
+      "LogExpField.kl_binary_nonneg": [],
+      "LogExpField.le_of_lt": [],
+      "LogExpField.le_of_mul_le_mul_pos_left": [],
+      "LogExpField.le_of_mul_le_mul_pos_right": [],
+      "LogExpField.le_of_sub_nonneg": [],
+      "LogExpField.le_refl": [],
+      "LogExpField.le_trans": [],
+      "LogExpField.ln_div": [],
+      "LogExpField.ln_le_sub_one": [],
+      "LogExpField.ln_mono": [],
+      "LogExpField.ln_two_pos": [],
+      "LogExpField.lt_of_lt_of_le": [],
+      "LogExpField.lt_of_not_ge": [],
+      "LogExpField.mk.inj": [],
+      "LogExpField.mk.injEq": [
+        "propext"
+      ],
+      "LogExpField.mk.sizeOf_spec": [],
+      "LogExpField.mulNat.eq_1": [],
+      "LogExpField.mulNat.eq_2": [],
+      "LogExpField.mulNat.eq_def": [],
+      "LogExpField.mul_add": [],
+      "LogExpField.mul_assoc": [],
+      "LogExpField.mul_comm": [],
+      "LogExpField.mul_div_assoc": [],
+      "LogExpField.mul_div_cancel": [],
+      "LogExpField.mul_le_mul_nonneg_left": [],
+      "LogExpField.mul_neg": [],
+      "LogExpField.mul_one": [],
+      "LogExpField.mul_sub_dist": [],
+      "LogExpField.mul_zero": [],
+      "LogExpField.ne_of_pos": [],
+      "LogExpField.neg_add": [],
+      "LogExpField.neg_neg": [],
+      "LogExpField.not_lt_of_le": [],
+      "LogExpField.pow_succ": [],
+      "LogExpField.pow_zero": [],
+      "LogExpField.sq_nonneg": [],
+      "LogExpField.stoeckl_lemma7_forces_alpha_lt": [],
+      "LogExpField.sub_def": [],
+      "LogExpField.sub_nonneg_of_le": [],
+      "LogExpField.sub_pos_of_lt": [],
+      "LogExpField.wsum.eq_1": [],
+      "LogExpField.wsum.eq_2": [],
+      "LogExpField.wsum.eq_def": [],
+      "LogExpField.wsum.match_1.congr_eq_1": [],
+      "LogExpField.wsum.match_1.congr_eq_2": [],
+      "LogExpField.wtotal.eq_1": [],
+      "LogExpField.wtotal.eq_2": [],
+      "LogExpField.wtotal.eq_def": [],
+      "LogExpField.zero_lt_one": [],
+      "_private.SunflowerC665Core.0.LogExpField.add_cancel_neg_pair": [],
+      "_private.SunflowerC665Core.0.LogExpField.add_left_comm": [],
+      "_private.SunflowerC665Core.0.LogExpField.add_mul": [],
+      "_private.SunflowerC665Core.0.LogExpField.add_nonneg": [],
+      "_private.SunflowerC665Core.0.LogExpField.add_swap4": [],
+      "_private.SunflowerC665Core.0.LogExpField.hb_tangent_alg": [],
+      "_private.SunflowerC665Core.0.LogExpField.le_of_add_le_add_left": [],
+      "_private.SunflowerC665Core.0.LogExpField.mulNat_mul": [],
+      "_private.SunflowerC665Core.0.LogExpField.mulNat_nonneg": [],
+      "_private.SunflowerC665Core.0.LogExpField.mul_nonneg": [],
+      "_private.SunflowerC665Core.0.LogExpField.neg_add_cancel_left": [],
+      "_private.SunflowerC665Core.0.LogExpField.neg_mul": [],
+      "_private.SunflowerC665Core.0.LogExpField.neg_zero": [],
+      "_private.SunflowerC665Core.0.LogExpField.wsum.match_1.eq_1": [],
+      "_private.SunflowerC665Core.0.LogExpField.wsum.match_1.eq_2": [],
+      "_private.SunflowerC665Core.0.LogExpField.zero_add": [],
+      "_private.SunflowerC665Core.0.sumNat.match_1.eq_1": [],
+      "_private.SunflowerC665Core.0.sumNat.match_1.eq_2": [],
+      "q_partition_pigeonhole": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "q_partition_pigeonhole._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "q_partition_pigeonhole._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "q_partition_pigeonhole._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "q_partition_pigeonhole._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "q_partition_pigeonhole._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "sumNat.eq_1": [],
+      "sumNat.eq_2": [],
+      "sumNat.eq_def": [],
+      "sumNat.match_1.congr_eq_1": [],
+      "sumNat.match_1.congr_eq_2": []
+    },
+    "SunflowerC665Tails.lean": {
+      "SunflowerC665Tails.bernoulli_upper_ratio_nat": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.bernoulli_upper_ratio_nat._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.bernoulli_upper_ratio_nat._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_10": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_11": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_12": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_13": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_14": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_15": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_16": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_17": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_base_k_le_120._proof_1_9": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_strict": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_strict._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_strict._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.erdos_rado_strict._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact.eq_1": [],
+      "SunflowerC665Tails.fact.eq_2": [],
+      "SunflowerC665Tails.fact.eq_def": [],
+      "SunflowerC665Tails.fact.match_1.congr_eq_1": [],
+      "SunflowerC665Tails.fact.match_1.congr_eq_2": [],
+      "SunflowerC665Tails.fact_le_ratio_pow": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_10": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_11": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_12": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_13": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_14": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.fact_le_ratio_pow._proof_1_9": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.subcase_2d_alpha_pow_bound": [],
+      "SunflowerC665Tails.subcase_2d_lemma5_margin": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.subcase_2d_lemma5_margin._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.subcase_2d_lemma5_margin._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Tails.subcase_2d_lemma5_margin._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665Tails.0.SunflowerC665Tails.er_interval": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665Tails.0.SunflowerC665Tails.er_interval._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665Tails.0.SunflowerC665Tails.fact.match_1.eq_1": [],
+      "_private.SunflowerC665Tails.0.SunflowerC665Tails.fact.match_1.eq_2": [],
+      "_private.SunflowerC665Tails.0.SunflowerC665Tails.fact_pos": []
+    },
+    "SunflowerC665KTail.lean": {
+      "SunflowerC665KTail.HalfAlphaBlockCert.mk.inj": [],
+      "SunflowerC665KTail.HalfAlphaBlockCert.mk.injEq": [
+        "propext"
+      ],
+      "SunflowerC665KTail.HalfAlphaBlockCert.mk.sizeOf_spec": [],
+      "SunflowerC665KTail.alpha_half_margin_from_pow": [
+        "propext"
+      ],
+      "SunflowerC665KTail.bernoulli_d_hi_mono": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.bernoulli_d_hi_mono._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.bernoulli_d_hi_mono._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.certB1.eq_1": [],
+      "SunflowerC665KTail.certB2.eq_1": [],
+      "SunflowerC665KTail.certB3.eq_1": [],
+      "SunflowerC665KTail.certB4.eq_1": [],
+      "SunflowerC665KTail.certB5.eq_1": [],
+      "SunflowerC665KTail.certB6.eq_1": [],
+      "SunflowerC665KTail.ktailBlock.eq_1": [],
+      "SunflowerC665KTail.ktailQ.eq_1": [],
+      "SunflowerC665KTail.ktail_all_r_ge_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_10": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_11": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_13": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_14": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_15": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_17": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_18": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_19": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_all_r_ge_2._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_block_1": [],
+      "SunflowerC665KTail.ktail_block_1_mmin": [],
+      "SunflowerC665KTail.ktail_block_2": [],
+      "SunflowerC665KTail.ktail_block_2_bernoulli": [],
+      "SunflowerC665KTail.ktail_block_2_mmin": [],
+      "SunflowerC665KTail.ktail_block_3": [],
+      "SunflowerC665KTail.ktail_block_3_bernoulli": [],
+      "SunflowerC665KTail.ktail_block_3_mmin": [],
+      "SunflowerC665KTail.ktail_block_4": [],
+      "SunflowerC665KTail.ktail_block_4_bernoulli": [],
+      "SunflowerC665KTail.ktail_block_4_mmin": [],
+      "SunflowerC665KTail.ktail_block_5": [],
+      "SunflowerC665KTail.ktail_block_5_bernoulli": [],
+      "SunflowerC665KTail.ktail_block_5_mmin": [],
+      "SunflowerC665KTail.ktail_block_6": [],
+      "SunflowerC665KTail.ktail_block_6_bernoulli": [],
+      "SunflowerC665KTail.ktail_block_6_mmin": [],
+      "SunflowerC665KTail.ktail_coverage": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_coverage._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_rd_bound": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ktail_rd_bound._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665KTail.ln2_atanh_tail_ub": [],
+      "SunflowerC665KTail.log2_2000_lb": [],
+      "SunflowerC665KTail.log2_2000_lb._proof_1_1": [],
+      "SunflowerC665KTail.r2_delta_ub_from_ln2": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.b1_pow_lb": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.b1_pow_ub": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_delta": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_delta._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_endpoints": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_endpoints._proof_1_2": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_endpoints._proof_1_3": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_endpoints._proof_1_4": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_endpoints._proof_1_5": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_endpoints._proof_1_6": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_endpoints._proof_1_7": [],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_range": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_range._proof_1_10": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_range._proof_1_11": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_range._proof_1_12": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_range._proof_1_13": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_range._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665KTail.0.SunflowerC665KTail.ktail_range._proof_1_9": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "SunflowerC665FiniteK.lean": {
+      "SunflowerC665FiniteK.KBlock.mk.inj": [],
+      "SunflowerC665FiniteK.KBlock.mk.injEq": [
+        "propext"
+      ],
+      "SunflowerC665FiniteK.KBlock.mk.sizeOf_spec": [],
+      "SunflowerC665FiniteK.Partition.brecOn": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.Partition.covers": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.Partition.covers._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.QPos.mk.inj": [],
+      "SunflowerC665FiniteK.QPos.mk.injEq": [
+        "propext"
+      ],
+      "SunflowerC665FiniteK.QPos.mk.sizeOf_spec": [],
+      "SunflowerC665FiniteK.RRangeParams.Contains.eq_1": [],
+      "SunflowerC665FiniteK.RRangeParams.Contains.match_1.congr_eq_1": [],
+      "SunflowerC665FiniteK.RRangeParams.Contains.match_1.congr_eq_2": [],
+      "SunflowerC665FiniteK.RRangeParams.ValidAt.eq_1": [],
+      "SunflowerC665FiniteK.RRangeParams.chooseQ.eq_1": [],
+      "SunflowerC665FiniteK.RRangeParams.mk.inj": [],
+      "SunflowerC665FiniteK.RRangeParams.mk.injEq": [
+        "propext"
+      ],
+      "SunflowerC665FiniteK.RRangeParams.mk.sizeOf_spec": [],
+      "SunflowerC665FiniteK.all_24_ranges_cover_121_to_1999": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom.eq_1": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom.eq_2": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom.eq_def": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom.match_1.congr_eq_1": [],
+      "SunflowerC665FiniteK.checkCoverFrom.match_1.congr_eq_2": [],
+      "SunflowerC665FiniteK.checkCoverFrom_sound": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom_sound._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom_sound._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom_sound._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.checkCoverFrom_sound._simp_1_2": [
+        "propext"
+      ],
+      "SunflowerC665FiniteK.finite_coverage": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.instDecidableEqQPos.decEq._proof_1": [],
+      "SunflowerC665FiniteK.instDecidableEqQPos.decEq._proof_2": [],
+      "SunflowerC665FiniteK.instDecidableEqQPos.decEq._proof_3": [],
+      "SunflowerC665FiniteK.ln2_bounds_from_atanh4": [],
+      "SunflowerC665FiniteK.range01Params.eq_1": [],
+      "SunflowerC665FiniteK.range01_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range02Params.eq_1": [],
+      "SunflowerC665FiniteK.range02_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range03Params.eq_1": [],
+      "SunflowerC665FiniteK.range03_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range04Params.eq_1": [],
+      "SunflowerC665FiniteK.range04_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range05Params.eq_1": [],
+      "SunflowerC665FiniteK.range05_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range06Params.eq_1": [],
+      "SunflowerC665FiniteK.range06_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range07Params.eq_1": [],
+      "SunflowerC665FiniteK.range07_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range08Params.eq_1": [],
+      "SunflowerC665FiniteK.range08_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range09Params.eq_1": [],
+      "SunflowerC665FiniteK.range09_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range10Params.eq_1": [],
+      "SunflowerC665FiniteK.range10_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range11Params.eq_1": [],
+      "SunflowerC665FiniteK.range11_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range12Params.eq_1": [],
+      "SunflowerC665FiniteK.range12_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range13Params.eq_1": [],
+      "SunflowerC665FiniteK.range13_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range14Params.eq_1": [],
+      "SunflowerC665FiniteK.range14_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range15Params.eq_1": [],
+      "SunflowerC665FiniteK.range15_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range16Params.eq_1": [],
+      "SunflowerC665FiniteK.range16_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range17Params.eq_1": [],
+      "SunflowerC665FiniteK.range17_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range18Params.eq_1": [],
+      "SunflowerC665FiniteK.range18_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range19Params.eq_1": [],
+      "SunflowerC665FiniteK.range19_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range20Params.eq_1": [],
+      "SunflowerC665FiniteK.range20_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range21Params.eq_1": [],
+      "SunflowerC665FiniteK.range21_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range22Params.eq_1": [],
+      "SunflowerC665FiniteK.range22_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range23Params.eq_1": [],
+      "SunflowerC665FiniteK.range23_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.range24Params.eq_1": [],
+      "SunflowerC665FiniteK.range24_cover_ok": [
+        "Classical.choice",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_28": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_29": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_30": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_31": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_32": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_33": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_34": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_35": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_36": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_37": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_38": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_39": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_40": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_41": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_42": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_43": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_44": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_45": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_46": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_47": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_48": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_49": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_50": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665FiniteK.ranges_partition._proof_1_51": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.SunflowerC665FiniteK.0.SunflowerC665FiniteK.checkCoverFrom.match_1.eq_1": [],
+      "_private.SunflowerC665FiniteK.0.SunflowerC665FiniteK.checkCoverFrom.match_1.eq_2": []
+    },
+    "SunflowerC665Contract.lean": {
+      "SunflowerC665Contract.coverage": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Contract.coverage._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Contract.coverage._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Contract.coverage._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Contract.lock_delta_bernoulli_lower": [
+        "propext"
+      ],
+      "SunflowerC665Contract.lock_delta_exp_upper": [],
+      "SunflowerC665Contract.lock_exact_slope_identity": [],
+      "SunflowerC665Contract.lock_jensen_binary_entropy": [],
+      "SunflowerC665Contract.lock_ktail_rd_bound": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Contract.lock_q_partition_pigeonhole": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SunflowerC665Contract.lock_stoeckl_lemma7_forces_alpha_lt": [],
+      "SunflowerC665Contract.partition": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  },
+  "smoke": [
+    {
+      "source": "certify_c_pure_decimal.py",
+      "args": [],
+      "stdout_file": "cert_c_pure_decimal.json",
+      "stderr": ""
+    },
+    {
+      "source": "replay_certificate.py",
+      "args": [],
+      "stdout": "C=133/20 r>=1 k>=2 \\| ER=119 \\| Decimal=2550\\+199 bonuses=2 slack=1e-8 \\| Lean=9\\+384\\+6 ranges=24 \\| rational replay OK\\n",
+      "stderr": ""
+    },
+    {
+      "source": "ci/test_replay.py",
+      "args": [],
+      "stdout": "Enclosures and exact power boundary OK \\| rejected 13 corruptions and 2 optimized runs\\n",
+      "stderr": ""
+    }
+  ],
+  "reviewed_sha256": {
+    "SunflowerC665Core.lean": "c90f03e88a5604aac09fe0e611de1b828678fa8adab04b1427cdc4ba71e1d2cf",
+    "SunflowerC665Tails.lean": "0313e8a64b37e7d4944064a1ceb4f608ea8279b9d7b122b3fab979c1b4bb17b4",
+    "SunflowerC665KTail.lean": "67397a54af0527aa6db13cd9ac24b6e9a4aed08367a7d31177a99f9da4612e42",
+    "SunflowerC665FiniteK.lean": "525c590da4ccb52c0d0d8fbb381b410febad1afcc8aa038eca53221115ec2cb8",
+    "SunflowerC665Contract.lean": "30b331b003c5adafc8584723fe1d96e5794d438c32f34a5b9d3a75061946f1d5",
+    "certify_c_pure_decimal.py": "9f2a9529da4e2a2761e839e8fff6769b6030313fa57f396316e26e87d0efe039",
+    "replay_certificate.py": "71868f7e2f0f5a28a1e7d39a27a8269f1d49e832d6d5833bc9026303cca3b5d1",
+    "ci/test_replay.py": "0b01e08cddba932e73ee03ebc3eb0d56012597c0d0da44f988526d53eb818298",
+    "cert_c_pure_decimal.json": "191fb77f701d15fd2dbd55b62f2e723adfbb1ef59e42fc306adf864d5daf7193",
+    "ci/lean_witnesses.json": "fd9bc0b9ad742b7a72f400efb20dfa49f2deb11616bb3d9ab2e88fcdf97c26a4"
+  }
+}

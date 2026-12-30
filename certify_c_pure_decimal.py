@@ -1,328 +1,268 @@
+"""Emit the C=133/20 numerical certificate to stdout without writing files.
+
+Search for sufficient witnesses. Split an unresolved finite box in two or
+fail at a singleton. See REPORT.md for the reduction and replay_certificate.py
+for an independent check using integer log bounds.
 """
-Pure 60-digit directed-rounding Decimal interval certificate (ZERO float!) for:
-
-  Theorem (Sharpened Stoeckl/Hu Sunflower Lemma):
-    For all integers r >= 1 and k >= 2, every family of at least
-    (6.65 * r * log2(k))^k sets of size at most k contains an r-petaled sunflower.
-
-    Equivalently, using natural log: C_ln = 6.65 / ln(2) <= 9.5939220219 < 9.60.
-
-  Bonus Corollary (Large-k Certified Constant):
-    For all integers r >= 200 and k >= 10^10, C <= 5.0 (base-2 log) holds.
-    For all integers r >= 500 and k >= 10^25, C <= 4.5 (base-2 log) holds.
-
-Zero external dependencies AND zero IEEE-754 floating-point arithmetic anywhere
-in this file. Every inequality is verified using Python stdlib `decimal` at
-60-digit precision with explicit ROUND_FLOOR / ROUND_CEILING directed rounding.
-
-Complete partition of (r, k) for all integers r >= 1, k >= 2:
-  - Case 0: r = 1, k >= 2 (trivial: 1 set is a 1-sunflower, (6.65*log2(k))^k >= 1).
-  - Case 1: r >= 2, 2 <= k <= 120 (Erdos-Rado 1960: k! < (6.65*log2(k))^k).
-  - Case 2 (r >= 2, k >= 121): finite partition into exact 2D blocks
-      [r_lo, r_hi] x [k_lo, k_hi] (with r_hi = None or k_hi = None for +inf),
-      covering EVERY integer pair (r, k) with zero gaps and zero floats.
-"""
-
-from decimal import Decimal, getcontext, ROUND_FLOOR, ROUND_CEILING
 import json
-import time
+import sys
+from decimal import Context, Decimal as D, ROUND_CEILING, ROUND_FLOOR
+from functools import cache
+from typing import NamedTuple
 
-getcontext().prec = 60
-D = Decimal
+if not __debug__:
+    raise SystemExit("optimized Python is not supported")
 
-CF = getcontext().copy()
-CF.rounding = ROUND_FLOOR
-CC = getcontext().copy()
-CC.rounding = ROUND_CEILING
-
-LN2_LO = CF.ln(D(2))
-LN2_HI = CC.ln(D(2))
-
-
-def log2_lo(x: Decimal) -> Decimal:
-    return CF.divide(CF.ln(x), LN2_HI) if x >= 1 else CF.divide(CF.ln(x), LN2_LO)
-
-
-def log2_hi(x: Decimal) -> Decimal:
-    return CC.divide(CC.ln(x), LN2_LO) if x >= 1 else CC.divide(CC.ln(x), LN2_HI)
+PRECISION = 60
+CF = Context(prec=PRECISION, rounding=ROUND_FLOOR)
+CC = Context(prec=PRECISION, rounding=ROUND_CEILING)
+SCALE = 10**12
+C = D("6.65")
+ER_END, TAIL_START, LARGE_R = 120, 2000, 200
+ONE, TWO = D(1), D(2)
 
 
-def hb_hi(p: Decimal) -> Decimal:
-    """Upper bound on binary entropy H_b(p) = -p log2(p) - (1-p) log2(1-p)."""
-    assert D(0) < p < D(1)
-    q = D(1) - p
-    return CC.add(CC.multiply(-p, log2_lo(p)), CC.multiply(-q, log2_lo(q)))
+def require(ok, detail):
+    if not ok:
+        raise ValueError(detail)
 
 
-def dt_hi(d_hi: Decimal) -> Decimal:
-    """Upper bound on d * log2((1-d)/d) for 0 < d <= d_hi <= 0.2.
-    Strictly increasing on (0, 0.2] because its derivative is
-    log2((1-x)/x) - 1/(ln(2)*(1-x)), which is positive on (0, 0.2].
-    """
-    assert D(0) < d_hi <= D("0.2"), f"d_hi={d_hi} > 0.2"
-    return CC.multiply(d_hi, log2_hi(CC.divide(D(1) - d_hi, d_hi)))
+# Decimal ln and exp round to nearest even in directed contexts. Widen
+# by one representable step. All other nonexact operations use CF or CC.
+def ln_lo(x):
+    return CF.next_minus(CF.ln(x))
 
 
-def delta_hi_bound(q: int, m: int) -> Decimal:
-    """Min of two 1-line upper bounds on delta = 1 - (1 - 1/q)^(1/m):
-    (1) Bernoulli: delta <= 1 / ((q - 1) * m + 1).
-    (2) exp(-x) >= 1 - x: delta <= ln(q / (q - 1)) / m.
-    """
-    b1 = CC.divide(D(1), D((q - 1) * m + 1))
-    b2 = CC.divide(CC.ln(CC.divide(D(q), D(q - 1))), D(m))
-    return b1 if b1 <= b2 else b2
+def ln_hi(x):
+    return CC.next_plus(CC.ln(x))
 
 
-def verify_block_finite_k(C: Decimal, r_lo: int, r_hi: int | None,
-                          k_lo: int, k_hi: int, u: Decimal | None,
-                          q_fixed: int | None, m: int) -> tuple[bool, Decimal, Decimal]:
-    """Verify ALL (r, k) in [r_lo, r_hi] x [k_lo, k_hi] with fixed integer m.
-
-    For each r in [r_lo, r_hi]:
-      - If q_fixed is not None (only when r_lo == r_hi == r): q = q_fixed,
-        eps_lo = (q - r + 1)/q, u_eff_hi = q/r, one_minus_p_hi = (q - 1)/q.
-      - Else: q = ceil(u * r) >= u * r, so u_eff_hi = u + 1/r_lo,
-        q_min = ceil(u * r_lo), eps_lo = 1 - 1/u, one_minus_p_hi = 1.
-
-    Choose alpha = (eps_lo / (one_minus_p_hi * k_hi))^(1/m) rounded strictly DOWN.
-    Then for ALL (r, k) in the block:
-      (1) (1 - p) * alpha^m * k <= one_minus_p_hi * alpha^m * k_hi < eps_lo.
-      (2) R * delta >= R / (q * m) >= C * log2(k_lo) / (u_eff_hi * m).
-      (3) delta <= delta_hi_bound(q_min, m).
-    """
-    if q_fixed is not None:
-        assert r_hi == r_lo
-        q_min = q_fixed
-        u_eff_hi = CC.divide(D(q_fixed), D(r_lo))
-        eps_lo = CF.divide(D(q_fixed - r_lo + 1), D(q_fixed))
-        one_minus_p_hi = CC.divide(D(q_fixed - 1), D(q_fixed))
-    else:
-        assert u is not None and u > D(1)
-        q_min = int(CC.to_integral_value(CC.multiply(u, D(r_lo))))
-        u_eff_hi = CC.add(u, CC.divide(D(1), D(r_lo)))
-        eps_lo = CF.subtract(D(1), CC.divide(D(1), u))
-        one_minus_p_hi = D(1)
-
-    if eps_lo <= 0:
-        return False, D("-999"), D(0)
-
-    # Compute alpha strictly below (eps_lo / (one_minus_p_hi * k_hi))^(1/m)
-    ratio_lo = CF.divide(eps_lo, CC.multiply(one_minus_p_hi, D(k_hi)))
-    if ratio_lo <= 0:
-        return False, D("-999"), D(0)
-    alpha_raw = CF.exp(CF.divide(CF.ln(ratio_lo), D(m)))
-    # Round strictly down to 12 decimal places (always <= alpha_raw)
-    alpha = CF.subtract(alpha_raw.quantize(D("1e-12"), rounding=ROUND_FLOOR), D("1e-12"))
-    if alpha <= 0 or alpha >= 1:
-        return False, D("-999"), D(0)
-
-    # Verify strict tail: one_minus_p_hi * alpha^m * k_hi < eps_lo
-    if CC.multiply(CC.multiply(one_minus_p_hi, CC.power(alpha, m)), D(k_hi)) >= eps_lo:
-        return False, D("-999"), alpha
-
-    Rd_lo = CF.divide(CF.multiply(C, log2_lo(D(k_lo))), CC.multiply(u_eff_hi, D(m)))
-    d_hi = delta_hi_bound(q_min, m)
-    if d_hi > D("0.2") or Rd_lo <= D(1) or CF.multiply(D(1) + Rd_lo, alpha) < D(1):
-        return False, D("-999"), alpha
-
-    lhs_lo = CF.subtract(CF.multiply(alpha, log2_lo(Rd_lo)), hb_hi(alpha))
-    rhs_hi = dt_hi(d_hi)
-    mg = CF.subtract(lhs_lo, rhs_hi)
-    return (mg > 0), mg, alpha
+def exp_hi(x):
+    return CC.next_plus(CC.exp(x))
 
 
-def verify_block_inf_k(C: Decimal, r_lo: int, r_hi: int | None,
-                       k_lo: int, u: Decimal | None, q_fixed: int | None,
-                       alpha: Decimal) -> tuple[bool, Decimal]:
-    """Verify ALL r in [r_lo, r_hi] and ALL k >= k_lo using fixed alpha."""
-    if q_fixed is not None:
-        assert r_hi == r_lo
-        q_min = q_fixed
-        u_eff_hi = CC.divide(D(q_fixed), D(r_lo))
-        eps_lo = CF.divide(D(q_fixed - r_lo + 1), D(q_fixed))
-    else:
-        assert u is not None and u > D(1)
-        q_min = int(CC.to_integral_value(CC.multiply(u, D(r_lo))))
-        u_eff_hi = CC.add(u, CC.divide(D(1), D(r_lo)))
-        eps_lo = CF.subtract(D(1), CC.divide(D(1), u))
-
-    if eps_lo <= 0:
-        return False, D("-999")
-    log2_inv_e_hi = log2_hi(CC.divide(D(1), eps_lo))
-    inv_la_hi = CC.divide(D(1), log2_lo(D(1) / alpha))
-    add_hi = CC.add(CC.multiply(log2_inv_e_hi, inv_la_hi), D(1))
-    m_rat_hi = CC.add(inv_la_hi, CC.divide(add_hi, log2_lo(D(k_lo))))
-    m_min = max(2, int(CF.to_integral_value(
-        CF.divide(CF.add(log2_lo(D(k_lo)), log2_lo(CC.divide(D(1), eps_lo))),
-                  log2_hi(D(1) / alpha))
-    )))
-    Rd_lo = CF.divide(C, CC.multiply(u_eff_hi, m_rat_hi))
-    d_hi = delta_hi_bound(q_min, m_min)
-    if d_hi > D("0.2") or Rd_lo <= D(1) or CF.multiply(D(1) + Rd_lo, alpha) < D(1):
-        return False, D("-999")
-    lhs_lo = CF.subtract(CF.multiply(alpha, log2_lo(Rd_lo)), hb_hi(alpha))
-    rhs_hi = dt_hi(d_hi)
-    mg = CF.subtract(lhs_lo, rhs_hi)
-    return (mg > 0), mg
+LN2_LO, LN2_HI = ln_lo(TWO), ln_hi(TWO)
 
 
-def certify_er(C: Decimal, K_cross: int) -> tuple[bool, Decimal, int]:
-    fact = 1
-    worst = D(0)
-    worst_k = -1
-    for k in range(2, K_cross + 1):
-        fact *= k
-        lhs_hi = CC.divide(CC.ln(D(fact)), D(k))
-        rhs_lo = CF.ln(CF.multiply(C, log2_lo(D(k))))
-        if lhs_hi >= rhs_lo:
-            return False, D(0), k
-        rat = CC.divide(CC.exp(lhs_hi), log2_lo(D(k)))
-        if rat > worst:
-            worst = rat
-            worst_k = k
-    return True, worst, worst_k
+@cache
+def log2_lo(x):
+    if x == ONE:
+        return D(0)
+    return CF.divide(ln_lo(x), LN2_HI if x > ONE else LN2_LO)
 
 
-def cover_finite_k_for_r_range(C: Decimal, r_lo: int, r_hi: int | None,
-                               k_start: int, k_end: int,
-                               u: Decimal | None, q_fixed: int | None,
-                               m_lo: int = 7, m_hi: int = 18) -> tuple[bool, int, Decimal, tuple]:
-    """Recursively bisect [k_start, k_end] until every sub-interval passes in pure Decimal."""
-    stack = [(k_start, k_end)]
-    blocks = 0
-    min_mg = D("999")
-    worst_blk = None
-    while stack:
-        a, b = stack.pop()
-        passed = False
-        best_mg = D("-999")
-        for m in range(m_lo, m_hi + 1):
-            ok, mg, _ = verify_block_finite_k(C, r_lo, r_hi, a, b, u, q_fixed, m)
-            if ok and mg > best_mg:
-                passed = True
-                best_mg = mg
-        if passed:
-            blocks += 1
-            if best_mg < min_mg:
-                min_mg = best_mg
-                worst_blk = (a, b)
+@cache
+def log2_hi(x):
+    if x == ONE:
+        return D(0)
+    return CC.divide(ln_hi(x), LN2_LO if x > ONE else LN2_HI)
+
+
+@cache
+def hb_hi(a):
+    require(0 < a < 1, "bad entropy input")
+    b = CF.subtract(ONE, a)
+    require(b == CC.subtract(ONE, a), "inexact entropy complement")
+    return CC.add(CC.multiply(a.copy_negate(), log2_lo(a)),
+                  CC.multiply(b.copy_negate(), log2_lo(b)))
+
+
+@cache
+def dt_hi(d):
+    require(0 < d <= D("0.2"), "delta outside monotone region")
+    return CC.multiply(d, log2_hi(CC.divide(CC.subtract(ONE, d), d)))
+
+
+@cache
+def delta_hi_bound(q, m):
+    require(q >= 2 and m >= 1, "invalid q or m")
+    bernoulli = CC.divide(ONE, D((q - 1) * m + 1))
+    logarithmic = CC.divide(ln_hi(CC.divide(D(q), D(q - 1))), D(m))
+    return min(bernoulli, logarithmic)
+
+
+class Bounds(NamedTuple):
+    q_min: int
+    u_hi: D
+    eps_num: int
+    omp_num: int  # eps and (1-p) bounds have a common denominator
+    den: int
+
+
+def fixed(r, q):
+    require(2 <= r <= q, "invalid fixed q")
+    return Bounds(q, CC.divide(D(q), D(r)), q - r + 1, q - 1, q)
+
+
+def unbounded(r_lo, num, den):
+    """For q=ceil(r*num/den), eps >= 1-den/num and q/r <= num/den+1/r_lo."""
+    require(r_lo >= 2 and num > den > 0, "invalid unbounded range")
+    return Bounds((r_lo * num + den - 1) // den,
+                  CC.divide(D(num * r_lo + den), D(den * r_lo)),
+                  num - den, num, num)
+
+
+@cache
+def alpha_num(eps, omp, k_hi, m):
+    """Find floor(SCALE * (eps/(omp*k_hi))^(1/m)) by integer bisection."""
+    lo, hi = 0, SCALE
+    limit = eps * SCALE**m // (omp * k_hi)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if mid**m <= limit:
+            lo = mid
         else:
-            if a == b:
-                return False, blocks, best_mg, (a, b)
-            mid = (a + b) // 2
-            stack.append((mid + 1, b))
-            stack.append((a, mid))
-    return True, blocks, min_mg, worst_blk
+            hi = mid
+    return lo - 1  # preserve a strict gap even for an exact root
 
 
-def certify_all_C665() -> dict:
-    t0 = time.monotonic()
-    C = D("6.65")
-    K_cross = 120
-    K_1 = 2000
-    R_1 = 200
+def margin(rd_lo, d_hi, a):
+    if (d_hi > D("0.2") or rd_lo <= ONE or
+            CF.multiply(CF.add(ONE, rd_lo), a) < ONE):
+        return None
+    lhs = CF.subtract(CF.multiply(a, log2_lo(rd_lo)), hb_hi(a))
+    gap = CF.subtract(lhs, dt_hi(d_hi))
+    return gap if gap > 0 else None
 
-    # Case 1: Erdos-Rado for 2 <= k <= 120, all r >= 2
-    ok_er, worst_er, worst_er_k = certify_er(C, K_cross)
-    assert ok_er, f"ER failed at k={worst_er_k}"
 
-    # Case 2: Partition r >= 2 into:
-    #   - individual r = 2..29 (each with best q_fixed in [r..ceil(1.2*r)+2])
-    #   - r-blocks [30,59], [60,99], [100,199], [200,inf) with u = 1.15
-    # And k >= 121 into [121, 1999] (bisected blocks) and [2000, inf) (single tail)!
-    total_blocks = 0
-    global_min_finite = D("999")
-    global_worst_finite = None
-    global_min_inf = D("999")
-    global_worst_inf = None
+def finite(bounds, lo, hi, m):
+    a = alpha_num(bounds.eps_num, bounds.omp_num, hi, m)
+    if not (0 < a < SCALE and
+            bounds.omp_num * a**m * hi < bounds.eps_num * SCALE**m):
+        return None
+    rd = CF.divide(CF.multiply(C, log2_lo(D(lo))), CC.multiply(bounds.u_hi, D(m)))
+    gap = margin(rd, delta_hi_bound(bounds.q_min, m), CF.divide(D(a), D(SCALE)))
+    return (gap, m, a) if gap is not None else None
 
-    # Small r = 2..199 individually
-    for r in range(2, 200):
-        # Choose best q_fixed for k >= K_1
-        q_max = int(CC.to_integral_value(CC.multiply(D("1.25"), D(r)))) + 2
-        best_inf = (False, D("-999"), None, None)
-        for q in range(r, q_max + 1):
-            for aa_s in ["0.46", "0.47", "0.48", "0.49", "0.50"]:
-                ok, mg = verify_block_inf_k(C, r, r, K_1, None, q, D(aa_s))
-                if ok and mg > best_inf[1]:
-                    best_inf = (True, mg, q, aa_s)
-        assert best_inf[0], f"inf-k failed for r={r}"
-        if best_inf[1] < global_min_inf:
-            global_min_inf = best_inf[1]
-            global_worst_inf = (r, r, best_inf[2], best_inf[3])
 
-        # Finite k in [121, K_1 - 1] using q_fixed = best_inf[2]
-        ok_f, nblk, min_mg, wblk = cover_finite_k_for_r_range(
-            C, r, r, K_cross + 1, K_1 - 1, None, best_inf[2]
-        )
-        assert ok_f, f"finite-k failed for r={r} q={best_inf[2]} at {wblk}, mg={min_mg}"
-        total_blocks += nblk
-        if min_mg < global_min_finite:
-            global_min_finite = min_mg
-            global_worst_finite = (r, r, best_inf[2], wblk)
+def infinite(c, bounds, k0, hundredths):
+    """Use m=floor(log_(1/alpha)(k/eps_lo))+1, including at exact powers.
 
-    # Large r-block [200, inf) with u = 1.15
-    u = D("1.15")
-    r_blocks = [(200, None)]
-    for r_lo, r_hi in r_blocks:
-        ok_i, mg_i = verify_block_inf_k(C, r_lo, r_hi, K_1, u, None, D("0.48"))
-        assert ok_i, f"inf-k failed for r in [{r_lo}, {r_hi}], mg={mg_i}"
-        if mg_i < global_min_inf:
-            global_min_inf = mg_i
-            global_worst_inf = (r_lo, r_hi, f"ceil({u}*r)", "0.48")
+    Bound m/log2(k) above using k0. The floor at k0 alone is a safe
+    lower bound on m. Compute it exactly by integer multiplication.
+    """
+    require(0 < hundredths < 100, "bad alpha")
+    a = CF.divide(D(hundredths), D(100))
+    la_lo = log2_lo(CF.divide(ONE, a))
+    inv_eps_hi = CC.divide(D(bounds.den), D(bounds.eps_num))
+    inv_la_hi = CC.divide(ONE, la_lo)
+    overhead = CC.add(ONE, CC.multiply(log2_hi(inv_eps_hi), inv_la_hi))
+    ratio = CC.add(inv_la_hi, CC.divide(overhead, log2_lo(D(k0))))
+    m_min = 0
+    left, right = bounds.eps_num, k0 * bounds.den
+    while left * 100 <= right * hundredths:
+        left *= 100
+        right *= hundredths
+        m_min += 1
+    rd = CF.divide(c, CC.multiply(bounds.u_hi, ratio))
+    gap = margin(rd, delta_hi_bound(bounds.q_min, m_min), a)
+    return (gap, bounds.q_min, hundredths, m_min) if gap is not None else None
 
-        ok_f, nblk, min_mg, wblk = cover_finite_k_for_r_range(
-            C, r_lo, r_hi, K_cross + 1, K_1 - 1, u, None
-        )
-        assert ok_f, f"finite-k failed for r in [{r_lo}, {r_hi}] at {wblk}, mg={min_mg}"
-        total_blocks += nblk
-        if min_mg < global_min_finite:
-            global_min_finite = min_mg
-            global_worst_finite = (r_lo, r_hi, f"ceil({u}*r)", wblk)
 
-    # Bonus Corollary: large-k certified constants (ZERO float!)
-    ok_c50, mg_c50 = verify_block_inf_k(D("5.0"), 200, None, 10**10, D("1.06"), None, D("0.48"))
-    ok_c45, mg_c45 = verify_block_inf_k(D("4.5"), 500, None, 10**25, D("1.04"), None, D("0.48"))
+def cover(bounds):
+    stack = [(ER_END + 1, TAIL_START - 1)]
+    blocks = []
+    cursor = ER_END + 1
+    while stack:
+        lo, hi = stack.pop()
+        require(lo == cursor and lo <= hi, "broken k partition")
+        best = None
+        for m in range(7, 19):
+            trial = finite(bounds, lo, hi, m)
+            if trial and (not best or trial[0] > best[0]):
+                best = trial
+        if best:
+            gap, m, a = best
+            blocks.append([lo, hi, m, a, lower(gap)])
+            cursor = hi + 1
+        else:
+            require(lo < hi, f"unresolved k={lo} at {bounds}")
+            mid = (lo + hi) // 2
+            stack.extend([(mid + 1, hi), (lo, mid)])
+    require(cursor == TAIL_START, "incomplete finite cover")
+    return blocks
 
-    elapsed = round(time.monotonic() - t0, 2)
+
+def lower(x):
+    result = CF.quantize(x, D("1e-16"))
+    require(result > 0, "unresolved serialized lower bound")
+    return format(result, "f")
+
+
+def upper(x):
+    return format(CC.quantize(x, D("1e-10")), "f")
+
+
+def factorial_case():
+    fact, largest, worst_k = 1, D(0), None
+    for k in range(2, ER_END + 1):
+        fact *= k
+        lk = log2_lo(D(k))
+        root_hi = exp_hi(CC.divide(ln_hi(D(fact)), D(k)))
+        ratio = CC.divide(root_hi, lk)
+        require(ratio < C, f"factorial failure k={k}")
+        if ratio > largest:
+            largest, worst_k = ratio, k
+    return {"k_range": [2, ER_END], "worst_k": worst_k, "worst_ratio_upper": upper(largest)}
+
+
+def bonus(c, r0, k0, num, den):
+    trial = infinite(D(c), unbounded(r0, num, den), k0, 48)
+    require(trial is not None, f"bonus C={c} failed")
+    gap, q_min, alpha, m_min = trial
+    return {"ok": True, "C": c, "r_min": r0, "k_min": k0, "u": [num, den],
+            "q_min": q_min, "alpha_percent": alpha, "m_min": m_min, "dec_margin": lower(gap)}
+
+
+def certify_all_C665():
+    er = factorial_case()
+    rows = []
+    for r in range(2, LARGE_R + 1):
+        if r < LARGE_R:
+            # Individually cover 2..199. Search q=r..ceil(5r/4)+2 and
+            # alpha=46..50 percent for a sufficient tail witness.
+            best = None
+            for q in range(r, (5 * r + 3) // 4 + 3):
+                for a in range(46, 51):
+                    trial = infinite(C, fixed(r, q), TAIL_START, a)
+                    if trial and (not best or trial[0] > best[0]):
+                        best = trial
+            require(best is not None, f"no tail witness at r={r}")
+            bounds = fixed(r, best[1])
+            q_rule, hi = best[1], r
+        else:
+            bounds = unbounded(r, 23, 20)
+            best = infinite(C, bounds, TAIL_START, 48)
+            require(best is not None, "unbounded r tail failed")
+            q_rule, hi = [23, 20], None
+        gap, _, a, m_min = best
+        rows.append({"r": [r, hi], "q": q_rule, "finite": cover(bounds),
+                     "tail": [a, m_min, lower(gap)]})
+
+    bonuses = {
+        "C_5_0_r_ge_200_k_ge_1e10": bonus("5.0", 200, 10**10, 53, 50),
+        "C_4_5_r_ge_500_k_ge_1e25": bonus("4.5", 500, 10**25, 26, 25),
+    }
+    require(len(rows) == 199 and all(b["ok"] for b in bonuses.values()), "incomplete result")
+    gaps = [D(block[-1]) for row in rows for block in row["finite"]]
     return {
-        "ok": True,
-        "float_free": True,
-        "precision_digits": 60,
-        "elapsed_s": elapsed,
-        "theorem": "For all integers r >= 1 and k >= 2, every family of >= (6.65 * r * log2(k))^k sets of size <= k contains an r-petaled sunflower.",
-        "C_log2": "6.65",
-        "C_ln_upper": str(CC.divide(C, LN2_LO))[:12],
-        "prior_best_explicit": "M. Stoeckl (May 2022) C <= 64 (base-2 log)",
-        "improvement_factor_vs_stoeckl": str(CF.divide(D(64), C))[:8],
-        "case0_r1": "trivial: 1 set is a 1-sunflower, (6.65 * log2(k))^k >= 1 for all k >= 2",
-        "case1_er": {
-            "k_range": [2, K_cross],
-            "worst_ratio_upper": str(worst_er)[:12],
-            "worst_k": worst_er_k,
-        },
+        "ok": True, "float_free": True, "precision_digits": PRECISION,
+        "C_log2": str(C), "C_ln_upper": upper(CC.divide(C, LN2_LO)),
+        "case0_r1": {"k_min": 2, "sets_needed": 1},
+        "case1_er": er,
         "case2_stoeckl_finite_k": {
-            "k_range": [K_cross + 1, K_1 - 1],
-            "r_partition": "individual r=2..199, block [200,inf)",
-            "total_certified_blocks": total_blocks,
-            "min_dec_margin": str(global_min_finite)[:12],
-            "worst_block": str(global_worst_finite),
-        },
+            "k_range": [ER_END + 1, TAIL_START - 1], "alpha_den": SCALE,
+            "total_certified_blocks": len(gaps), "min_dec_margin": lower(min(gaps))},
         "case2_stoeckl_inf_k": {
-            "k_range": f"[{K_1}, inf)",
-            "min_dec_margin": str(global_min_inf)[:12],
-            "worst_block": str(global_worst_inf),
-        },
-        "bonus_large_k_corollaries": {
-            "C_5_0_r_ge_200_k_ge_1e10": {"ok": ok_c50, "dec_margin": str(mg_c50)[:12]},
-            "C_4_5_r_ge_500_k_ge_1e25": {"ok": ok_c45, "dec_margin": str(mg_c45)[:12]},
-        },
+            "k_min": TAIL_START, "total_certified_blocks": len(rows),
+            "min_dec_margin": lower(min(D(row["tail"][-1]) for row in rows))},
+        "bonus_large_k_corollaries": bonuses,
+        "witnesses": rows,
     }
 
 
 if __name__ == "__main__":
-    res = certify_all_C665()
-    out_path = "/Users/stacc/.gemini/antigravity/scratch/helium_sunflower_c/cert_c_pure_decimal.json"
-    with open(out_path, "w") as f:
-        json.dump(res, f, indent=2)
-    print(json.dumps(res, indent=2))
+    require(len(sys.argv) == 1, "usage: python3 certify_c_pure_decimal.py")
+    result = certify_all_C665()
+    require(result["ok"] is True, "certificate rejected")
+    print(json.dumps(result, separators=(",", ":")).replace('},{"r":', '},\n{"r":'))

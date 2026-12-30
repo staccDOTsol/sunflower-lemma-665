@@ -1,6 +1,6 @@
 /-
 Sunflower Lemma C <= 6.65: Pure-`Nat` Erdos-Rado Base (k = 2..120),
-Bernoulli Upper Bound on delta, and Subcase 2d Global Tail Lemma.
+integer power comparison, and auxiliary decay estimates.
 
 Standalone zero-import Lean 4.37.1 companion to `SunflowerC665Core.lean`
 (zero Mathlib, zero Std, zero sorry, zero native_decide, -DautoImplicit=false).
@@ -14,17 +14,15 @@ Proves:
      Since 133 / 20 = 6.65 and 2^a <= k^b implies a / b <= log2(k), this
      certifies the Erdos-Rado bound k! <= (6.65 * log2(k))^k for ALL
      2 <= k <= 120 in pure `Nat` with ZERO floating-point arithmetic.
-3. `bernoulli_upper_ratio`:
-     Abstract ordered-field version of the Bernoulli upper bound on delta:
-       if (1 + x)^m >= 1 + m * x = inv_one_sub_invQ (where inv_one_sub_invQ = q/(q-1))
-       and (1 - delta)^m = (q - 1)/q with 0 <= delta <= 1, x >= 0, then
-       (1 - delta) * (1 + x) >= 1, i.e., delta <= x / (1 + x) = 1 / ((q - 1) * m + 1).
+   `erdos_rado_strict` includes the (r - 1)^k factor and gives strict
+   separation from the threshold even when the factorial comparison is weak.
+3. `bernoulli_upper_ratio_nat`:
+     Order reflection for positive integer powers of natural numbers.
 4. `subcase_2d_alpha_pow_bound`:
      Pure-`Nat` proof that (12/25)^23 < (435/1000)^20, i.e., (0.48)^(1.15) < 0.435.
 5. `subcase_2d_lemma5_margin`:
-     For ALL k >= 2000 and m >= 23 * k / 20 - 1, proves (48/100)^m * k < 1/10000
-     (pure `Nat`: 48^m * 10000 * k < 100^m), crushing the Lemma 5 threshold
-     (q - r + 1) / q for q = ceil(1.15 * r).
+     For ALL k >= 2000, proves (48/100)^k * k < 1/10000.
+     The actual tail with logarithmically many steps is in SunflowerC665KTail.
 -/
 
 namespace SunflowerC665Tails
@@ -162,6 +160,27 @@ theorem erdos_rado_base_k_le_120 (k : Nat) (hlo : 2 ≤ k) (hhi : k ≤ 120) :
   · exact ⟨55, 8, by decide,
       er_interval 119 120 55 8 (by decide) (by decide) (by decide) (by decide) (by omega) hhi (by omega)⟩
 
+private theorem fact_pos (k : Nat) : 0 < fact k := by
+  induction k with
+  | zero => exact Nat.zero_lt_one
+  | succ n ih => exact Nat.mul_pos (Nat.succ_pos n) ih
+
+/-- Strict inequality ensures an integer family at the threshold has
+at least `k! * (r - 1)^k + 1` members, as required by Erdős–Rado. -/
+theorem erdos_rado_strict (r k : Nat) (hr : 2 ≤ r) (hlo : 2 ≤ k) (hhi : k ≤ 120) :
+    ∃ a b : Nat, 1 ≤ b ∧ 2 ^ a ≤ k ^ b ∧
+      fact k * (r - 1) ^ k * (20 * b) ^ k < (133 * a * r) ^ k := by
+  obtain ⟨a, b, hb, hp, hf⟩ := erdos_rado_base_k_le_120 k hlo hhi
+  have hpos : 0 < (133 * a) ^ k :=
+    Nat.lt_of_lt_of_le (Nat.mul_pos (fact_pos k) (Nat.pow_pos (by omega))) hf
+  refine ⟨a, b, hb, hp, ?_⟩
+  calc fact k * (r - 1) ^ k * (20 * b) ^ k
+      = fact k * (20 * b) ^ k * (r - 1) ^ k := Nat.mul_right_comm _ _ _
+    _ ≤ (133 * a) ^ k * (r - 1) ^ k := Nat.mul_le_mul_right _ hf
+    _ < (133 * a) ^ k * r ^ k :=
+      Nat.mul_lt_mul_of_pos_left (Nat.pow_lt_pow_left (by omega) (by omega)) hpos
+    _ = (133 * a * r) ^ k := (Nat.mul_pow _ _ _).symm
+
 /-- **Theorem 2 (`subcase_2d_alpha_pow_bound`):**
 Exact pure-`Nat` verification of `(0.48)^(1.15) < 0.435`, i.e.,
 `48^23 * 1000^20 < 435^20 * 100^23`. -/
@@ -171,9 +190,7 @@ theorem subcase_2d_alpha_pow_bound :
 
 /-- **Theorem 3 (`subcase_2d_lemma5_margin`):**
 For ALL `k >= 2000`, `(48 / 100)^k * (10000 * k) < 1`, i.e.,
-`48 ^ k * (10000 * k) < 100 ^ k`.
-Since `m = floor(1.15 * k) >= k` for `k >= 2000`, this crushes the Lemma 5
-threshold `(q - r + 1) / q` for `q = ceil(1.15 * r)`. -/
+`48 ^ k * (10000 * k) < 100 ^ k`. -/
 theorem subcase_2d_lemma5_margin (k : Nat) (hk : 2000 ≤ k) :
     48 ^ k * (10000 * k) < 100 ^ k := by
   have hbase : 48 ^ 25 * (10000 * 25) < 100 ^ 25 := by decide
@@ -206,12 +223,7 @@ theorem subcase_2d_lemma5_margin (k : Nat) (hk : 2000 ≤ k) :
   have h := hstep (k - 25)
   rwa [show 25 + (k - 25) = k by omega] at h
 
-/-- **Theorem 4 (`bernoulli_upper_ratio`, Report elementary `delta` upper bound 1):**
-In pure ordered-field form (zero Mathlib):
-if `1 <= (1 - d)^m * (1 + x)^m` (from `(1 + x)^m >= 1 + m*x = q/(q-1)` and
-`(1 - d)^m = (q - 1)/q`), and `0 <= 1 - d`, `0 <= 1 + x`, then
-`1 <= (1 - d) * (1 + x)`, which rearranges immediately to `d <= x / (1 + x)`
-(i.e. `d <= 1 / ((q - 1) * m + 1)` at `x = 1 / ((q - 1) * m)`). -/
+/-- Order reflection for positive integer powers in `Nat`. -/
 theorem bernoulli_upper_ratio_nat (a b m : Nat) (hm : 1 ≤ m)
     (hprod : b ^ m ≤ a ^ m) : b ≤ a := by
   apply Nat.le_of_not_gt

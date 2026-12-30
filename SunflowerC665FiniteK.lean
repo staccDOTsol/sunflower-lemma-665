@@ -2,14 +2,11 @@
 Sunflower Lemma C <= 6.65: Pure-`Nat` Finite-`k` Box Certification
 (`Case 2 finite-k`: ALL integers r >= 2 and ALL integers 121 <= k <= 1999).
 
-Standalone zero-import Lean 4.37.1 companion to `SunflowerC665Core.lean`,
-`SunflowerC665Tails.lean`, and `SunflowerC665KTail.lean`
-(zero Mathlib, zero Std, zero sorry, zero native_decide, -DautoImplicit=false).
-
-Together with `SunflowerC665Tails.lean` (k = 2..120) and
-`SunflowerC665KTail.lean` (r >= 2, k >= 2000), this completes a
-100% pure-`Nat` Lean 4.37.1 certificate covering ALL (r, k) with r >= 2, k >= 2
-with ZERO floating-point arithmetic and ZERO gaps.
+Standalone Lean 4.37.1 companion to `SunflowerC665Core.lean`,
+`SunflowerC665Tails.lean`, and `SunflowerC665KTail.lean`.
+The theorem `finite_coverage` supplies a checked arithmetic witness
+for each pair in this box. Interpreting the rational enclosures as
+bounds on real logarithms uses the analytic argument in REPORT.md.
 
 Method:
 For each of 24 r-ranges covering [2, inf), [121, 1999] is partitioned into
@@ -20,12 +17,15 @@ error < 1.2e-6 for z in [0, 1/3]):
   1. Exact tail:  `omp_hi * alpha^m * kHi < eps_lo`.
   2. Exact margin: `alpha * ln_lb(Rd_lo * alpha) - (1 - alpha) * ln_ub(1/(1-alpha))
                     > d_hi * ln_ub((1 - d_hi) / d_hi)`.
-  3. Contiguous cover: every range starts at 121, ends at 1999, with `kLo_{i+1} = kHi_i + 1`.
+  3. Every k cover starts at 121, ends at 1999, with `kLo_{i+1} = kHi_i + 1`.
+  4. Partition checks consecutive r endpoints through the final unbounded
+     row and proves the uniform q bounds for each r in its row.
 -/
 
 namespace SunflowerC665FiniteK
 
-/-- Reduced positive rational `num / den` (`den > 0`). -/
+/-- Natural numerator and denominator. The input bounds establish the
+signs required by the arithmetic checks. -/
 structure QPos where
   num : Nat
   den : Nat
@@ -717,8 +717,7 @@ def range24Blocks : List KBlock := [
 theorem range24_cover_ok : checkCoverFrom range24Params 121 1999 range24Blocks = true := by
   decide
 
-/-- Master coverage theorem: ALL 24 `r`-ranges partition `[2, inf)` with zero gaps,
-and EVERY range has a verified contiguous cover of `[121, 1999]`. -/
+/-- The 24 individual k checks. See `ranges_partition` for the r bounds. -/
 theorem all_24_ranges_cover_121_to_1999 :
     checkCoverFrom range01Params 121 1999 range01Blocks = true ∧
     checkCoverFrom range02Params 121 1999 range02Blocks = true ∧
@@ -745,5 +744,144 @@ theorem all_24_ranges_cover_121_to_1999 :
     checkCoverFrom range23Params 121 1999 range23Blocks = true ∧
     checkCoverFrom range24Params 121 1999 range24Blocks = true := by
   exact ⟨range01_cover_ok, range02_cover_ok, range03_cover_ok, range04_cover_ok, range05_cover_ok, range06_cover_ok, range07_cover_ok, range08_cover_ok, range09_cover_ok, range10_cover_ok, range11_cover_ok, range12_cover_ok, range13_cover_ok, range14_cover_ok, range15_cover_ok, range16_cover_ok, range17_cover_ok, range18_cover_ok, range19_cover_ok, range20_cover_ok, range21_cover_ok, range22_cover_ok, range23_cover_ok, range24_cover_ok⟩
+
+/-- Membership in an inclusive interval, with no upper endpoint for `none`. -/
+def RRangeParams.Contains (rp : RRangeParams) (r : Nat) : Prop :=
+  rp.rLo ≤ r ∧ match rp.rHiOpt with
+    | some hi => r ≤ hi
+    | none => True
+
+/-- The first 22 ranges use a constant offset. The last two use ceil(23r/20). -/
+def RRangeParams.chooseQ (rp : RRangeParams) (r : Nat) : Nat :=
+  if rp.rLo < 160 then r + (rp.qMin - rp.rLo) else (23 * r + 19) / 20
+
+/-- The signs and cross products needed to use this row at the actual `r,q`.
+In order, the last three bounds control `q/r`, `(q-r+1)/q`, and `(q-1)/q`. -/
+def RRangeParams.ValidAt (rp : RRangeParams) (r q : Nat) : Prop :=
+  2 ≤ r ∧ r ≤ q ∧ 2 ≤ rp.qMin ∧ rp.qMin ≤ q ∧
+  0 < rp.uEff.num ∧ 0 < rp.uEff.den ∧
+  0 < rp.epsLo.num ∧ rp.epsLo.num ≤ rp.epsLo.den ∧
+  0 < rp.ompHi.num ∧ rp.ompHi.num ≤ rp.ompHi.den ∧
+  q * rp.uEff.den ≤ rp.uEff.num * r ∧
+  rp.epsLo.num * q ≤ (q - r + 1) * rp.epsLo.den ∧
+  (q - 1) * rp.ompHi.den ≤ rp.ompHi.num * q
+
+/-- Recover a checked witness for an arbitrary integer in the covered k interval. -/
+theorem checkCoverFrom_sound {rp : RRangeParams} {bs : List KBlock} {start stop k : Nat}
+    (ok : checkCoverFrom rp start stop bs = true) (lo : start ≤ k) (hi : k ≤ stop) :
+    ∃ b ∈ bs, b.kLo ≤ k ∧ k ≤ b.kHi ∧ checkBlock rp b = true := by
+  induction bs generalizing start with
+  | nil =>
+    simp only [checkCoverFrom, beq_iff_eq] at ok
+    omega
+  | cons b bs ih =>
+    simp only [checkCoverFrom, Bool.and_eq_true, beq_iff_eq] at ok
+    obtain ⟨⟨hstart, checked⟩, rest⟩ := ok
+    by_cases h : k ≤ b.kHi
+    · exact ⟨b, .head _, by omega, h, checked⟩
+    · obtain ⟨c, hc, clo, chi, ccheck⟩ := ih rest (by omega)
+      exact ⟨c, .tail _ hc, clo, chi, ccheck⟩
+
+/-- Consecutive nonempty closed r intervals ending in a single unbounded row.
+Every row supplies valid parameters for each r it contains and a checked k cover. -/
+inductive Partition : Nat → List (RRangeParams × List KBlock) → Prop where
+  | last {rp : RRangeParams} {bs : List KBlock}
+      (endpoints : rp.rHiOpt = none)
+      (checks : checkCoverFrom rp 121 1999 bs = true)
+      (params : ∀ r, rp.Contains r → rp.ValidAt r (rp.chooseQ r)) :
+      Partition rp.rLo [(rp, bs)]
+  | step {rp : RRangeParams} {bs : List KBlock} {hi : Nat}
+      {rows : List (RRangeParams × List KBlock)}
+      (endpoints : rp.rHiOpt = some hi) (nonempty : rp.rLo ≤ hi)
+      (checks : checkCoverFrom rp 121 1999 bs = true)
+      (rest : Partition (hi + 1) rows)
+      (params : ∀ r, rp.Contains r → rp.ValidAt r (rp.chooseQ r)) :
+      Partition rp.rLo ((rp, bs) :: rows)
+
+theorem Partition.covers {lo r : Nat} {rows : List (RRangeParams × List KBlock)}
+    (part : Partition lo rows) (hr : lo ≤ r) :
+    ∃ rp bs q, (rp, bs) ∈ rows ∧ rp.Contains r ∧ rp.ValidAt r q ∧
+      checkCoverFrom rp 121 1999 bs = true := by
+  induction part with
+  | @last rp bs endpt checks params =>
+    have inside : rp.Contains r := ⟨hr, by rw [endpt]; trivial⟩
+    exact ⟨rp, bs, rp.chooseQ r, .head _, inside, params r inside, checks⟩
+  | @step rp bs hi rows endpt _ checks _ params ih =>
+    by_cases h : r ≤ hi
+    · have inside : rp.Contains r := ⟨hr, by rw [endpt]; exact h⟩
+      exact ⟨rp, bs, rp.chooseQ r, .head _, inside, params r inside, checks⟩
+    · obtain ⟨row, blocks, q, mem, inside, hq, check⟩ := ih (by omega)
+      exact ⟨row, blocks, q, .tail _ mem, inside, hq, check⟩
+
+def ranges : List (RRangeParams × List KBlock) := [
+  (range01Params, range01Blocks),
+  (range02Params, range02Blocks),
+  (range03Params, range03Blocks),
+  (range04Params, range04Blocks),
+  (range05Params, range05Blocks),
+  (range06Params, range06Blocks),
+  (range07Params, range07Blocks),
+  (range08Params, range08Blocks),
+  (range09Params, range09Blocks),
+  (range10Params, range10Blocks),
+  (range11Params, range11Blocks),
+  (range12Params, range12Blocks),
+  (range13Params, range13Blocks),
+  (range14Params, range14Blocks),
+  (range15Params, range15Blocks),
+  (range16Params, range16Blocks),
+  (range17Params, range17Blocks),
+  (range18Params, range18Blocks),
+  (range19Params, range19Blocks),
+  (range20Params, range20Blocks),
+  (range21Params, range21Blocks),
+  (range22Params, range22Blocks),
+  (range23Params, range23Blocks),
+  (range24Params, range24Blocks)
+]
+
+/-- Endpoint adjacency, valid uniform bounds and the k checks for every row. -/
+theorem ranges_partition : Partition 2 ranges := by
+  unfold ranges
+  refine .step rfl (by decide) range01_cover_ok ?_ ?_
+  refine .step rfl (by decide) range02_cover_ok ?_ ?_
+  refine .step rfl (by decide) range03_cover_ok ?_ ?_
+  refine .step rfl (by decide) range04_cover_ok ?_ ?_
+  refine .step rfl (by decide) range05_cover_ok ?_ ?_
+  refine .step rfl (by decide) range06_cover_ok ?_ ?_
+  refine .step rfl (by decide) range07_cover_ok ?_ ?_
+  refine .step rfl (by decide) range08_cover_ok ?_ ?_
+  refine .step rfl (by decide) range09_cover_ok ?_ ?_
+  refine .step rfl (by decide) range10_cover_ok ?_ ?_
+  refine .step rfl (by decide) range11_cover_ok ?_ ?_
+  refine .step rfl (by decide) range12_cover_ok ?_ ?_
+  refine .step rfl (by decide) range13_cover_ok ?_ ?_
+  refine .step rfl (by decide) range14_cover_ok ?_ ?_
+  refine .step rfl (by decide) range15_cover_ok ?_ ?_
+  refine .step rfl (by decide) range16_cover_ok ?_ ?_
+  refine .step rfl (by decide) range17_cover_ok ?_ ?_
+  refine .step rfl (by decide) range18_cover_ok ?_ ?_
+  refine .step rfl (by decide) range19_cover_ok ?_ ?_
+  refine .step rfl (by decide) range20_cover_ok ?_ ?_
+  refine .step rfl (by decide) range21_cover_ok ?_ ?_
+  refine .step rfl (by decide) range22_cover_ok ?_ ?_
+  refine .step rfl (by decide) range23_cover_ok ?_ ?_
+  refine .last rfl range24_cover_ok ?_
+  all_goals
+    intro r hr
+    simp [RRangeParams.Contains, RRangeParams.chooseQ, RRangeParams.ValidAt,
+      range01Params, range02Params, range03Params, range04Params, range05Params, range06Params,
+      range07Params, range08Params, range09Params, range10Params, range11Params, range12Params,
+      range13Params, range14Params, range15Params, range16Params, range17Params, range18Params,
+      range19Params, range20Params, range21Params, range22Params, range23Params, range24Params] at hr ⊢
+    omega
+
+/-- No missing r or k, including either boundary and the entire unbounded r row. -/
+theorem finite_coverage (r k : Nat) (hr : 2 ≤ r) (hk : 121 ≤ k) (hk' : k ≤ 1999) :
+    ∃ rp bs b q, (rp, bs) ∈ ranges ∧ rp.Contains r ∧ rp.ValidAt r q ∧
+      b ∈ bs ∧ b.kLo ≤ k ∧ k ≤ b.kHi ∧ checkBlock rp b = true := by
+  obtain ⟨rp, bs, q, mem, inside, hq, all⟩ := ranges_partition.covers hr
+  obtain ⟨b, checked⟩ := checkCoverFrom_sound all hk hk'
+  exact ⟨rp, bs, b, q, mem, inside, hq, checked⟩
 
 end SunflowerC665FiniteK

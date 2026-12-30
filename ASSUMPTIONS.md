@@ -1,19 +1,64 @@
-# Assumptions and Prior-Art Bounds: Explicit Sunflower Constant
+# Assumptions and prior bounds for the sunflower constant
 
-Author: `@staccoverflow`
-Date: 2026-12-29
+By `@staccoverflow`
 
-## Problem Statement
+## Conventions
 
-Let `Sun(r, k)` denote the minimum integer `N` such that every family of at least `N` finite sets, each of size at most `k`, contains an `r`-petaled sunflower (a collection `S_1, ..., S_r` where all pairwise intersections `S_i \cap S_j` are equal).
+`Sun(r,k)` is the least integer `N` for which every family of at least
+`N` **distinct** finite sets of size at most `k` contains `r` distinct
+members with the same intersection for every unordered pair. A single
+member always qualifies for `r = 1`. The common intersection may be empty.
+We take `r,k` to be integers, `r ≥ 1`, `k ≥ 2`.
 
-We seek the smallest rigorously certified universal constant `C` such that for all integers `r >= 1` and `k >= 2`:
+The target is `Sun(r,k) ≤ (C r log₂ k)^k` for `C = 133/20`. The natural-log
+coefficient is `C/ln 2`. The family implication at a real threshold `x`
+alone would give `Sun(r,k) ≤ ceil(x)`. The [proof](REPORT.md) accounts
+for integer rounding separately. All ranges include their finite endpoints.
+The checks find sufficient parameters and give no claim of optimality.
 
-`Sun(r, k) <= (C * r * log2(k))^k`
+## What the argument uses
 
-(and report the equivalent constant `C_ln = C / ln(2)` for natural logarithms).
+- Private padding reduces bounded rank to uniform families. The spread
+  reduction uses a score maximizer with an empty-set tie rule, ensuring
+  the petals selected from different color classes are nonempty.
+- The refinement uses finite probability spaces, Shannon entropy in bits,
+  the chain rule, subadditivity, nonnegativity of relative entropy and the
+  continuous extension `0 log 0 = 0`. The fresh samples are independent.
+  Resampled members can depend on earlier samples. The spread condition is
+  proved after conditioning on the union of earlier samples. See
+  [the iteration](REPORT.md#iterating-with-adaptive-resampling).
+- Each color class has the required product marginal. Independence between
+  classes is unnecessary. The probability that a class contains **some**
+  member is at least the probability that it contains the coupled member.
+- All logarithms in numerical tests have positive arguments. The binary
+  entropy at a witness uses `0 < a < 1`. The strict margin and strict
+  residual threshold are both essential. For an unbounded interval, the
+  proof controls the chosen integer round count on the entire interval.
 
-## Verified Prior Art (1960 to 2026)
+## Boundary of the machine checks
+
+| Evidence | Scope |
+| --- | --- |
+| [Core](SunflowerC665Core.lean) | Finite counting and conditional algebra in `LogExpField`. A value of that structure supplies the stated field, order, logarithm, exponential and power laws as hypotheses. |
+| [Small k](SunflowerC665Tails.lean) | Natural-number factorial and power comparisons. Taking positive roots, the real logarithm inference and the sunflower induction are in the paper proof. |
+| [Finite strip](SunflowerC665FiniteK.lean) | Range coverage and exact rational tests with explicit logarithm witnesses. The analytic series remainder is justified in [the report](REPORT.md#enclosures-and-integer-rounding). |
+| [Infinite strip](SunflowerC665KTail.lean) | Integer parameter bounds and power comparisons at `a = 1/2`. Monotonicity of real powers and logarithms connects them to the entropy test. |
+| [Python](certify_c_pure_decimal.py) | Independent finite and infinite witnesses, including the two large-`k` corollaries. The Python partition differs from the Lean partition. |
+| [Rational replay](replay_certificate.py) | Independently checks the Python output and the [exported Lean data](ci/lean_witnesses.json). |
+| [Local gate](ci/verify.py) | Checks the compiled declarations against [the contract](ci/contract.json), runs the companion checks and verifies the manifest. |
+
+The set-family argument, conditional sampling law and its iteration,
+specialization to real analysis, and interpretation of the numerical
+bounds are supplied in [REPORT.md](REPORT.md). There is no end-to-end
+Lean theorem over set families in this repository.
+
+## Prior art recorded in the original study
+
+The comparison is with [Stoeckl's May 2022 revision](https://mstoeckl.com/notes/research/sunflower_notes.html),
+Theorem 3. The entropy convention there gives `log₂ 2 = 1`. The ratio of
+the two stated coefficients is `64 / 6.65 > 9.624`. The historical table
+below is background only. The gate does not assess publication
+priority or run external builds.
 
 | Year | Authors | Reference | Bound Form | Explicit Universal `C` (`log2`) |
 | --- | --- | --- | --- | --- |
@@ -23,49 +68,7 @@ We seek the smallest rigorously certified universal constant `C` such that for a
 | 2020 | Tao | Blog post (`terrytao.wordpress.com`, 2020-07-20) | `(C * r * log(r * k))^k` | Asymptotic only |
 | 2020/2021 | Bell, Chueluecha, Warnke | Discrete Math 344(7):112367 (`arXiv:2009.09327`) | `(C * r * log k)^k` | Asymptotic only |
 | 2021 | Hu | Theory Dish (`theorydish.blog`, 2021-05-19) | `(C * r * log k)^k` | Slightly larger than Stoeckl (2022) |
-| 2022 | Stoeckl | Lecture notes (`mstoeckl.com`, Jan/May 2022) | `(C * r * log2 k)^k` | **`C <= 64`** (`C_ln <= 92.33`) |
+| 2022 | Stoeckl | [Lecture notes](https://mstoeckl.com/notes/research/sunflower_notes.html), Jan/May 2022 | `(C * r * log2 k)^k` | **`C <= 64`** (`C_ln <= 92.34`) |
 | 2022/2025 | Mossel, Niles-Weed, Sun, Zadik | `arXiv:2209.11347` / RSA | Second-moment spread lemma `p > C (log k) / R` | Asymptotic only |
 | 2025 | Rao | "The Story of Sunflowers" (`arXiv:2509.14790`) | `(c * log(k / eps) / gamma)^k` robust sunflower | Asymptotic only |
-| 2026 | OpenAI Math (`[OAI26]`) | `openai/math` (`3344da59`, Nov 24, 2026, `An-exponential-bound-for-sunflowers-November-24-2026/paper.pdf`; `OAI.Combinatorics.Sunflower.FixedBase::erdosRadoSunflower`, linked in `FC#8482`/`#9519`) | `forall r >= 3, exists C(r) >= 1, forall k, Sun(r, k) <= C(r)^k` | Non-explicit existential `C(r)` (fixed `r`, asymptotic in `k`) |
-
-Notes:
-- Prior-art audit of `harvest_sunflower_spread/` (reported in swarm audit `#4166`): its constant `C_bcw = 1,749,045.3` (base-2 log) is ~27,329x worse than Stoeckl's `C <= 64`.
-- Complementary to `[OAI26]` (which removes the `log k` factor for fixed `r >= 3` with a non-explicit existential constant `C(r)`), this repository gives an **explicit, zero-`float` certified universal uniform-in-`(r, k)` bound `(6.65 * r * log2 k)^k`** for all integers `r >= 1, k >= 2`.
-- We are unaware of any published explicit universal constant `C < 64` for all `r >= 1, k >= 2` in `Sun(r, k) <= (C * r * log2 k)^k`. If any paper proves a smaller explicit constant in an unindexed venue, we should compare directly against it.
-
-## Exact Source Audited
-
-- Local copy: `/Users/stacc/.gemini/antigravity/scratch/helium_sunflower_c/stoeckl.html` (fetched from `https://mstoeckl.com/notes/research/sunflower_notes.html`, revised May 2022).
-- Logarithm convention in Stoeckl (2022): **base 2** (`log = log2`), verified from Lemma 10 (`H(A | B) <= E log |2^B| = E|B|`) and binary entropy `H_b(1/2) = 1`.
-
-## Our Exact Sharpenings of Stoeckl (2022)
-
-1. **Lemma 7, Term 1 (`H(A \cap A' | A)`):**
-   Stoeckl bounds `H(A \cap A' | A) <= E|A|` (Lemma 10).
-   For any finite set `S` with `|S| > 0`, subadditivity and concavity of `H_b` give
-   `H(A \cap A' | A = S) <= sum_{x in S} H_b(Pr[x in A' | A = S]) <= |S| * H_b(E[|A \cap A'| | A = S] / |S|)`.
-   Applying Jensen's inequality with probability weights `Pr[A = S] * |S| / E|A|` yields (for `E|A| > 0`, setting `alpha = E|A \cap A'| / E|A|`):
-   `H(A \cap A' | A) <= E|A| * H_b(alpha)`.
-
-2. **Lemma 7, Lemma 13 (`H(W \cup A)`):**
-   Stoeckl bounds `log2((1 - delta) / delta) <= log2(1 / delta)` for `0 < delta <= 1/2`.
-   Keeping the exact slope `log2((1 - delta) / delta)` combines with Term 4 (`H_b(delta) * E|A|`) via the identity:
-   `H_b(delta) + log2(1 - delta) = delta * log2((1 - delta) / delta)`.
-   Combining all terms in Lemma 7 gives:
-   `alpha * log2(R * delta) - H_b(alpha) <= delta * log2((1 - delta) / delta)` (for `0 < delta <= 1/2`).
-   Because `g(x) = x * log2(R * delta) - H_b(x)` is convex on `[0, 1]` with `g'(x) = log2(R * delta) - log2((1 - x) / x)`, any `alpha_0 in [1 / (1 + R * delta), 1]` satisfying `g(alpha_0) > delta * log2((1 - delta) / delta)` forces `alpha < alpha_0` strictly.
-
-3. **Lemma 7, Footnote 1 (`E|A' \ W|`):**
-   Because `A' \subseteq A \cup W` and `(A, W)` is conditionally independent of `(A', W')` given `U = A \cup W`, for every `x in u`:
-   `Pr[x in A, x not in W | U = u] = (1 - delta) * Pr[x in A | U = u]`.
-   Multiplying by `Pr[x in A' | U = u]` and summing over `u, x` gives the exact identity:
-   `E|A' \ W| = (1 - delta) * E|A \cap A'|`.
-   Over `m` steps with `1 - p = (1 - delta)^m`, the accumulated factor is `(1 - p) * alpha_0^m * k`.
-
-4. **Lemma 5 reduction (`q`-partition instead of `2r`-partition):**
-   Partitioning the universe uniformly at random into `q >= r` disjoint parts `V_1, ..., V_q` gives each `V_i` marginal inclusion probability `p = 1/q`.
-   The number of parts containing a set of the family is an integer with expectation `q * Pr[A_m \subseteq V]`.
-   Hence `E|A_m \ V| < (q - r + 1) / q` guarantees `q * Pr[A_m \subseteq V] > r - 1`, so some partition contains at least `r` disjoint sets.
-
-5. **Finite-`k` Erdős-Rado crossover:**
-   For small `k`, Erdős-Rado (1960) `Sun(r, k) <= k! * (r - 1)^k + 1` is strictly stronger than the spread bound: for all `2 <= k <= 120`, `(k!)^{1/k} / log2(k) <= 6.5705 < 6.6`. For `r = 1`, `Sun(1, k) = 1 <= (C * log2 k)^k` trivially.
+| 2026 | OpenAI Math (`[OAI26]`) | `openai/math` (`3344da59`, Nov 24, 2026, `An-exponential-bound-for-sunflowers-November-24-2026/paper.pdf`, `OAI.Combinatorics.Sunflower.FixedBase::erdosRadoSunflower`, linked in `FC#8482`/`#9519`) | `forall r >= 3, exists C(r) >= 1, forall k, Sun(r, k) <= C(r)^k` | Non-explicit existential `C(r)` (fixed `r`, asymptotic in `k`) |
